@@ -1,4 +1,4 @@
-# Construction Technect – Project Dashboard (Starter)
+# Construction Technect – Project Dashboard
 
 Stack: React (Vite) + Node/Express + REST API.
 
@@ -13,8 +13,8 @@ cd frontend && npm install && npm run dev    # http://localhost:5173
 ## Status
 - [x] Project structure, UI layout
 - [x] GET /projects, table rendering
-- [ ] POST /projects, PATCH /projects/:id
-- [ ] Form handling + validation, dynamic summary cards
+- [x] POST /projects, PATCH /projects/:id
+- [x] Form handling + validation, dynamic summary cards
 
 ## PostgreSQL plan
 1. Table `projects(id SERIAL PK, name, client, location, budget NUMERIC, status VARCHAR CHECK IN (...), created_at)`.
