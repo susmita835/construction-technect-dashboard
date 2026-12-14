@@ -5,7 +5,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-const ALLOWED_STATUSES = ["Planning", "In Progress", "Completed"];
+const VALID_STATUSES = ["Planning", "In Progress", "Completed"];
 
 // In-memory storage (PostgreSQL plan: see README)
 let projects = [
@@ -22,30 +22,19 @@ app.get("/projects", (req, res) => {
 
 // POST /projects - create project
 app.post("/projects", (req, res) => {
-  const { name, client, location, budget, status = "Planning" } = req.body || {};
+  const { name, client, location, budget, status = "Planning" } = req.body;
 
-  if (typeof name !== "string" || !name.trim()) {
-    return res.status(400).json({ error: "Project name is required." });
-  }
-  if (typeof client !== "string" || !client.trim()) {
-    return res.status(400).json({ error: "Client name is required." });
-  }
-  if (typeof location !== "string" || !location.trim()) {
-    return res.status(400).json({ error: "Location is required." });
+  if (!name || !name.trim() || !client || !client.trim() || !location || !location.trim()) {
+    return res.status(400).json({ error: "Project name, client, and location are required." });
   }
 
-  const parsedBudget =
-    typeof budget === "boolean" || String(budget ?? "").trim() === ""
-      ? NaN
-      : Number(budget);
-  if (!Number.isFinite(parsedBudget) || parsedBudget <= 0) {
+  const parsedBudget = Number(budget);
+  if (Number.isNaN(parsedBudget) || parsedBudget <= 0) {
     return res.status(400).json({ error: "Budget must be a positive number." });
   }
 
-  if (!ALLOWED_STATUSES.includes(status)) {
-    return res.status(400).json({
-      error: `Status must be one of: ${ALLOWED_STATUSES.join(", ")}.`,
-    });
+  if (!VALID_STATUSES.includes(status)) {
+    return res.status(400).json({ error: "Invalid project status." });
   }
 
   const newProject = {
@@ -58,30 +47,25 @@ app.post("/projects", (req, res) => {
   };
 
   projects.push(newProject);
-  return res.status(201).json(newProject);
+  res.status(201).json(newProject);
 });
 
 // PATCH /projects/:id - update status
 app.patch("/projects/:id", (req, res) => {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id) || id <= 0) {
-    return res.status(400).json({ error: "Invalid project ID." });
-  }
-
   const project = projects.find((p) => p.id === id);
+
   if (!project) {
     return res.status(404).json({ error: "Project not found." });
   }
 
-  const { status } = req.body || {};
-  if (!ALLOWED_STATUSES.includes(status)) {
-    return res.status(400).json({
-      error: `Status must be one of: ${ALLOWED_STATUSES.join(", ")}.`,
-    });
+  const { status } = req.body;
+  if (!VALID_STATUSES.includes(status)) {
+    return res.status(400).json({ error: "Invalid project status." });
   }
 
   project.status = status;
-  return res.json(project);
+  res.json(project);
 });
 
 const PORT = process.env.PORT || 5000;
